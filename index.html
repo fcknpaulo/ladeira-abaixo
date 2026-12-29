@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Ladeira Abaixo</title>
+<meta name="claude:search" content="Jogo casual de corrida em 3D com arte cinematográfica, em português: um tatu piloto é lançado por uma mola gigante e dirige ladeira abaixo, visto por trás. Desvia de caixotes e pedras, salta rampas, pega gasolina e moedas e monta seis carros com motor, gasolina, pneus e dinheiro. Seis cenários brasileiros, fases infinitas e modo treino. Jogo de distância e melhorias, sem anúncios.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#2b8fc4;color:#17323d;font:700 16px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #17323d;outline-offset:2px}
+h1,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Área do jogo: segure e solte para lançar o carro"></canvas>
+
+<style>
+#top{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0b1c24,0 0 10px #0b1c24aa}
+#top #sub{position:absolute;top:50px;left:0;white-space:nowrap}#top h1,#dist{font-size:clamp(27px,7.4vw,38px)}
+#dist,#sub{white-space:nowrap}
+#top small{font-size:15px;display:block}
+#side{flex:none;display:flex;gap:8px;align-items:center}
+#purse{background:#fff;color:#17323d;text-shadow:none;border-radius:22px;padding:11px 13px;height:44px;white-space:nowrap}
+#snd{pointer-events:auto;background:#fff;color:#17323d;text-shadow:none;border-radius:22px;height:44px;padding:0 12px;font-size:14px}
+#hint{position:fixed;left:16px;right:16px;top:112px;text-align:center;color:#fff;font-size:19px;font-weight:900;text-shadow:0 1px 3px #0b1c24,0 0 12px #0b1c24;pointer-events:none}
+#toast{position:fixed;left:16px;right:16px;top:24%;text-align:center;color:#fff;font-size:34px;-webkit-text-stroke:7px #17323d;paint-order:stroke fill;pointer-events:none}
+</style>
+<div id="toast" class="big" role="status" hidden></div>
+<div id="top">
+  <div><h1 id="name">Fase 1</h1><div id="dist" class="big" hidden>0 m</div><small id="sub"></small></div>
+  <div id="side"><span id="purse">0 moedas</span><button id="snd" aria-pressed="true">Som</button></div>
+</div>
+<div id="hint" role="status">Segure o dedo na tela</div>
+
+<style>
+#shop{position:fixed;left:0;right:0;bottom:0;padding:12px 12px 16px;background:#e2f7ee;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px;margin:auto;border-radius:22px 22px 0 0}
+#shop button{background:#fff;border-radius:14px;padding:10px 4px;min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 4px 0 #a9d6c4}
+#shop button:active{transform:translateY(3px);box-shadow:0 1px 0 #a9d6c4}
+#shop b{font-weight:900}
+#shop span{font-size:13px}
+#shop i{font-style:normal;background:#d9d2c0;border-radius:12px;padding:3px 8px;font-size:13px;max-width:100%}
+#shop .ok i{background:#ffd166}
+#shop em{display:flex;gap:3px;font-style:normal;font-size:13px}#shop u{width:10px;height:7px;border-radius:3px;background:#d9d2c0}#shop u.on{background:#d6336c}
+#bar{position:fixed;left:8px;right:8px;bottom:158px;display:flex;justify-content:center;gap:6px}
+#bar button{min-height:44px;border-radius:22px;background:#fff;padding:4px 11px;font-size:13px;line-height:1.15}#treino[aria-pressed=true]{background:#ffd166}
+#boost{position:fixed;right:18px;bottom:26px;width:96px;height:96px;border-radius:50%;background:conic-gradient(#ffd166 var(--f,100%),#17323d55 0);display:grid;place-items:center;touch-action:none}
+#boost span{width:76px;height:76px;border-radius:50%;background:#d6336c;color:#fff;display:grid;place-items:center;font-weight:900}
+#end{position:fixed;left:16px;right:16px;bottom:24px;max-width:420px;margin:auto;background:#e2f7ee;border-radius:22px;padding:22px;text-align:center}
+#end .big{font-size:48px}
+#end p{margin:8px 0 16px}
+#again{background:#d6336c;color:#fff;border-radius:16px;width:100%;min-height:54px;font-size:19px;font-weight:900;box-shadow:0 5px 0 #96204a}
+</style>
+<div id="bar"><button id="back">Fase anterior</button><button id="treino" aria-pressed="true">Treino infinito: ligado</button><button id="skip">Próxima fase</button></div>
+<div id="shop"></div>
+<button id="boost" hidden><span>Turbo</span></button>
+<div id="end" hidden><div id="etitle"></div><div id="edist" class="big"></div><p id="edesc"></p><img id="eimg" alt="Próximo carro" hidden><button id="again">Correr de novo</button></div>
+<style>
+#splash{position:fixed;inset:0;z-index:5;background:#bfd3e4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 20px 6vh}
+#splash img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+#splash h1,#splash button{position:relative}
+#splash h1{font-size:clamp(52px,17vw,92px);line-height:.92;text-align:center;color:#fff;-webkit-text-stroke:10px #17323d;paint-order:stroke fill}
+#jogar{background:#d6336c;color:#fff;border-radius:20px;min-height:64px;width:min(320px,80vw);font-size:26px;font-weight:900;box-shadow:0 6px 0 #96204a}
+#eimg{display:block;width:min(240px,64vw);height:130px;object-fit:contain;margin:4px auto 10px}
+</style>
+<div id="splash"><img id="capa" alt="O tatu piloto salta de uma rampa com o bugue laranja"><h1>Ladeira<br>Abaixo</h1><button id="jogar">Jogar</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="arte.js"></script>
+<script src="jogo.js"></script>
+</body></html>
